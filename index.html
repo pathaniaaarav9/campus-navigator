@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Indoor Building Navigator</title>
+    <meta name="description" content="Multi-floor indoor building navigation system with interactive CAD blueprint routing." />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <!-- Clean Minimal Header -->
+      <header class="app-header">
+        <div class="brand-section">
+          <div class="brand-titles">
+            <h1>INDOOR NAVIGATOR</h1>
+            <div class="brand-sub">Multi-Floor Building Wayfinding</div>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button id="btn-random-route" class="btn-sharp btn-sharp-outline" title="Generate Demo Route">
+            Demo Route
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Workspace -->
+      <main class="workspace-container">
+        <!-- Left Sidebar: Route Selection & Guidance -->
+        <aside class="sidebar-panel">
+          <!-- Planner Inputs -->
+          <div class="panel-section">
+            <div class="section-label">
+              <span>Route Parameters</span>
+            </div>
+
+            <div class="route-inputs-card">
+              <!-- Start Location Input -->
+              <div class="input-row">
+                <div class="input-label-row">
+                  <label class="input-title" for="input-start-room">
+                    <span class="indicator-badge start"></span>
+                    START POINT
+                  </label>
+                </div>
+                <div class="location-input-wrap">
+                  <input type="text" id="input-start-room" class="sharp-input input-start-point" 
+                         placeholder="Select start room or click blueprint..." autocomplete="off" />
+                  <button type="button" class="btn-clear-field" id="btn-clear-start" title="Clear start location">×</button>
+                </div>
+                <div id="dropdown-start" class="autocomplete-dropdown"></div>
+              </div>
+
+              <!-- Swap Button -->
+              <div class="swap-inputs-row">
+                <button type="button" id="btn-swap-locations" class="btn-swap-locations" title="Swap Start & Destination">
+                  ⇅
+                </button>
+              </div>
+
+              <!-- Destination Location Input -->
+              <div class="input-row">
+                <div class="input-label-row">
+                  <label class="input-title" for="input-end-room">
+                    <span class="indicator-badge destination"></span>
+                    DESTINATION
+                  </label>
+                </div>
+                <div class="location-input-wrap">
+                  <input type="text" id="input-end-room" class="sharp-input input-end-point" 
+                         placeholder="Select destination room or click blueprint..." autocomplete="off" />
+                  <button type="button" class="btn-clear-field" id="btn-clear-end" title="Clear destination location">×</button>
+                </div>
+                <div id="dropdown-end" class="autocomplete-dropdown"></div>
+              </div>
+            </div>
+
+            <!-- Action buttons -->
+            <div class="action-buttons-group">
+              <button type="button" id="btn-calc-route" class="btn-sharp btn-sharp-primary btn-calc-route">
+                Calculate Directions
+              </button>
+              <button type="button" id="btn-reset-route" class="btn-sharp btn-sharp-outline btn-clear-route" title="Clear active route">
+                Clear
+              </button>
+            </div>
+          </div>
+
+          <!-- Clean Metrics Summary Bar (Shows when route exists) -->
+          <div id="metrics-container" class="panel-section" style="display: none;">
+            <div class="metrics-grid">
+              <div class="metric-item">
+                <span class="metric-val" id="metric-dist">--</span>
+                <span class="metric-unit">meters</span>
+                <span class="metric-sub">Distance</span>
+              </div>
+              <div class="metric-item">
+                <span class="metric-val" id="metric-time">--</span>
+                <span class="metric-unit">est. walk</span>
+                <span class="metric-sub">Time</span>
+              </div>
+              <div class="metric-item">
+                <span class="metric-val" id="metric-floors">--</span>
+                <span class="metric-unit">transfers</span>
+                <span class="metric-sub">Vertical</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Turn-by-Turn Guidance List -->
+          <div class="directions-section">
+            <div class="section-label">
+              <span>Directions</span>
+              <span id="steps-count-badge" class="steps-count-text"></span>
+            </div>
+
+            <div id="steps-list" class="steps-list-container">
+              <div class="empty-state-card">
+                <div class="empty-state-icon">🧭</div>
+                <div class="empty-state-title">No Route Active</div>
+                <div class="empty-state-sub">
+                  Click any room on the blueprint to set as Start Point or End Point, or search above.
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Right Stage: Floor Plan Viewport -->
+        <section class="map-stage-panel">
+          <!-- Stage Top Bar: Floor Tabs & View Switches -->
+          <div class="stage-top-bar">
+            <!-- Floor Selection Tabs -->
+            <nav class="floor-tabs-bar" aria-label="Floor Levels">
+              <button type="button" class="floor-tab-btn active" data-floor="4">
+                FL.04 <span class="floor-tab-sub">Level 4</span>
+                <span class="floor-route-indicator" style="display: none;"></span>
+              </button>
+              <button type="button" class="floor-tab-btn" data-floor="5">
+                FL.05 <span class="floor-tab-sub">Level 5</span>
+                <span class="floor-route-indicator" style="display: none;"></span>
+              </button>
+            </nav>
+
+            <!-- View Mode Switch: 2D Blueprint vs 3D Isometric Stack -->
+            <div class="view-mode-controls">
+              <div class="segmented-control" role="tablist">
+                <button type="button" id="view-mode-2d" class="segmented-btn active" data-view="2d" role="tab">
+                  2D Floor Plan
+                </button>
+                <button type="button" id="view-mode-3d" class="segmented-btn" data-view="3d" role="tab">
+                  3D Multi-Floor Stack
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Viewports Area -->
+          <div class="viewports-wrapper">
+            <!-- 2D Floor Plan Map Container -->
+            <div id="map-container" style="width: 100%; height: 100%;"></div>
+
+            <!-- 3D Isometric Building Container (Hidden by default) -->
+            <div id="iso-container" style="width: 100%; height: 100%; display: none;"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
