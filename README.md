@@ -5,7 +5,7 @@
 
 ### Steps
 1. Clone the repository and open the project folder:
-   git clone <YOUR_NAVIGATOR_REPO_URL>
+   git clone https://github.com/pathaniaaarav9/campus-navigator
    cd navigator
 
 2. Install dependencies:
